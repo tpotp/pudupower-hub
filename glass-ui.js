@@ -18,7 +18,7 @@ import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
   const EYE_D       = 1400;   // Distancia ojo -> pantalla (sincronizada con physical-ui.js)
   const PARALLAX    = 2.2;    // Factor de desplazamiento del ojo
   const MAX_EYE     = 700;    // Límite de desplazamiento del ojo en px
-  const MOBILE_CARD_DEPTH = -300; // En móvil, deja las experiencias más atrás para reservar aire a los anuncios
+  const MOBILE_CARD_DEPTH = 0;
   const FLIGHT_MS   = 460;
   const RETURN_MS   = 380;
 
@@ -3058,8 +3058,16 @@ const puduBrain=new PuduAI();
     if (!puduGroup || !pudu3dModel) return;
 
     const isMobile = W < 900;
-    puduScale = isMobile ? 135 : 160;
-    const puduBaseY = isMobile ? H * 0.165 : H * 0.145;
+    const isPortraitPhone = W <= 640 && H > W;
+    puduScale = isPortraitPhone ? Math.min(102, Math.max(82, W * 0.28)) : (isMobile ? 135 : 160);
+
+    const stageEl = doc.querySelector('.pudu-stage-zone');
+    const stageRect = stageEl ? stageEl.getBoundingClientRect() : null;
+    const hasStage = Boolean(stageRect && stageRect.width > 0 && stageRect.height > 0);
+    const puduBaseX = hasStage ? (stageRect.left + stageRect.width / 2) - W / 2 : 0;
+    const puduBaseY = hasStage
+      ? -((stageRect.top + stageRect.height / 2) - H / 2)
+      : (isMobile ? H * 0.165 : H * 0.145);
 
     // AI think & updates
     puduBrain.updateBlink(dt);
@@ -3108,7 +3116,7 @@ const puduBrain=new PuduAI();
     }
 
     // Posición del contenedor en pantalla y luz acoplada
-    puduGroup.position.set(0, puduBaseY, -40);
+    puduGroup.position.set(puduBaseX, puduBaseY, -40);
     puduGroup.scale.set(puduScale, puduScale, puduScale);
 
     puduGlowLight.position.set(
@@ -3324,6 +3332,15 @@ const puduBrain=new PuduAI();
     }
 
     const r = el.getBoundingClientRect();
+    const viewportEl = doc.getElementById('carouselViewport');
+    const viewportRect = viewportEl ? viewportEl.getBoundingClientRect() : null;
+    const onScreen = r.width > 0 && r.height > 0 && r.right > 0 && r.left < W && r.bottom > 0 && r.top < H &&
+      (!viewportRect || (r.right > viewportRect.left && r.left < viewportRect.right));
+    if (!onScreen) {
+      card.group.visible = false;
+      return;
+    }
+
     const cx = (r.left + r.width / 2) - W / 2;
     const cy = -((r.top + r.height / 2) - H / 2);
     const depth = getCardDepth(W);

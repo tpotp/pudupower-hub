@@ -798,6 +798,118 @@
       }
     }
 
+    /* Mobile home: compact header, bounded cards and a stable ad reservation. */
+    .ad-slot {
+      display: none;
+    }
+
+    @media (max-width: 640px) and (orientation: portrait) {
+      .hud {
+        --hud-pad-x: 0.9rem;
+        padding: max(0.75rem, env(safe-area-inset-top)) var(--hud-pad-x)
+          max(0.75rem, env(safe-area-inset-bottom));
+        gap: 0.5rem;
+        overflow-x: clip;
+      }
+
+      .hud-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.45rem;
+        padding: 0.15rem 0 0.6rem;
+      }
+
+      .band-logo-img {
+        height: clamp(32px, 9.5vw, 40px);
+        max-width: 100%;
+        align-self: flex-start;
+      }
+
+      .band-nav {
+        flex-wrap: nowrap;
+        gap: 6px;
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .band-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-item {
+        flex: 0 0 auto;
+        padding: 5px 10px;
+        font-size: 0.58rem;
+        letter-spacing: 0.1em;
+        gap: 5px;
+        white-space: nowrap;
+      }
+
+      .pudu-stage-zone {
+        flex: 1 1 auto;
+        min-height: clamp(150px, 24dvh, 260px);
+      }
+
+      .experience-header {
+        margin: 0.2rem 0 0.1rem;
+      }
+
+      .experience-label {
+        font-size: 0.66rem;
+        letter-spacing: 0.26em;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+      }
+
+      .carousel-viewport {
+        margin-left: calc(-1 * var(--hud-pad-x));
+        width: calc(100% + 2 * var(--hud-pad-x));
+      }
+
+      .cards-dock {
+        gap: 12px;
+        padding: 0 var(--hud-pad-x) 6px;
+      }
+
+      .mode-card {
+        flex: 0 0 min(340px, calc(100vw - 2 * var(--hud-pad-x) - 2.8rem));
+        min-height: 128px;
+        padding: 14px 16px;
+        gap: 8px;
+        border-radius: 18px;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-user-drag: none;
+      }
+
+      .mode-card * {
+        -webkit-user-drag: none;
+      }
+
+      .mode-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+      }
+
+      .mode-text strong {
+        font-size: 1rem;
+      }
+
+      .ad-slot {
+        display: block;
+        align-self: center;
+        flex: 0 0 100px;
+        width: min(336px, 100vw);
+        height: 100px;
+        margin: 0.25rem 0 0;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.18);
+        contain: layout paint size;
+      }
+    }
+
     /* ======================================================================
        EXPERIENCE HEADER
        ====================================================================== */
@@ -1390,6 +1502,8 @@
       </a>
     </section>
     </div>
+
+    <aside class="ad-slot" id="adSlotHome" aria-label="Publicidad" data-ad-slot="home-mobile"></aside>
 
     <!-- Viral Share Dock & Embed Modal -->
     <div class="viral-dock" role="region" aria-label="Compartir y Embed">
