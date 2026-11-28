@@ -3058,8 +3058,8 @@ const puduBrain=new PuduAI();
     if (!puduGroup || !pudu3dModel) return;
 
     const isMobile = W < 900;
-    const isPortraitPhone = W <= 640 && H > W;
-    puduScale = isPortraitPhone ? Math.min(102, Math.max(82, W * 0.28)) : (isMobile ? 135 : 160);
+    const isPortraitPhone = W <= 900 && H > W;
+    puduScale = isPortraitPhone ? Math.min(110, Math.max(82, W * 0.22)) : (isMobile ? 135 : 160);
 
     const stageEl = doc.querySelector('.pudu-stage-zone');
     const stageRect = stageEl ? stageEl.getBoundingClientRect() : null;
