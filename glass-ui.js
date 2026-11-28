@@ -18,6 +18,7 @@ import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
   const EYE_D       = 1400;   // Distancia ojo -> pantalla (sincronizada con physical-ui.js)
   const PARALLAX    = 2.2;    // Factor de desplazamiento del ojo
   const MAX_EYE     = 700;    // Límite de desplazamiento del ojo en px
+  const MOBILE_CARD_DEPTH = -300; // En móvil, deja las experiencias más atrás para reservar aire a los anuncios
   const FLIGHT_MS   = 460;
   const RETURN_MS   = 380;
 
@@ -696,6 +697,7 @@ import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
     };
     card.baseCx = 0;
     card.baseCy = 0;
+    card.baseDepth = 0;
     card.w = 0;
     card.h = 0;
     card.glassMaterial = new THREE.MeshPhysicalMaterial({
@@ -3196,8 +3198,11 @@ const puduBrain=new PuduAI();
     const cx = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : r.left + r.width / 2);
     const cy = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : r.top + r.height / 2);
 
-    card.baseCx = (r.left + r.width / 2) - viewportW / 2;
-    card.baseCy = -((r.top + r.height / 2) - viewportH / 2);
+    const depth = getCardDepth(viewportW);
+    const depthScale = EYE_D / (EYE_D - depth);
+    card.baseCx = ((r.left + r.width / 2) - viewportW / 2) / depthScale;
+    card.baseCy = -((r.top + r.height / 2) - viewportH / 2) / depthScale;
+    card.baseDepth = depth;
 
     const u = clamp(((cx - r.left) / r.width - 0.5) * 2, -1, 1);
     const v = clamp(((cy - r.top) / r.height - 0.5) * 2, -1, 1);
@@ -3242,6 +3247,10 @@ const puduBrain=new PuduAI();
     };
   }
 
+  function getCardDepth(viewportWidth) {
+    return viewportWidth <= 900 ? MOBILE_CARD_DEPTH : 0;
+  }
+
   function returnAllFlyingCards() {
     cards.forEach((card) => {
       card.targetPress = 0;
@@ -3271,7 +3280,7 @@ const puduBrain=new PuduAI();
 
         const fx = card.baseCx + st.dx;
         const fy = card.baseCy + st.dy;
-        const fz = -st.dz;
+        const fz = card.baseDepth - st.dz;
         card.group.position.set(fx, fy, fz);
 
         const rotX = baseRotX + (st.rx * Math.PI) / 180;
@@ -3291,7 +3300,7 @@ const puduBrain=new PuduAI();
         const from = card.flight.returnFrom;
         const fx = lerp(from.x, card.baseCx, ease);
         const fy = lerp(from.y, card.baseCy, ease);
-        const fz = lerp(from.z, 0, ease);
+        const fz = lerp(from.z, card.baseDepth, ease);
         card.group.position.set(fx, fy, fz);
 
         const rotX = lerp(from.rx, baseRotX, ease);
@@ -3317,12 +3326,22 @@ const puduBrain=new PuduAI();
     const r = el.getBoundingClientRect();
     const cx = (r.left + r.width / 2) - W / 2;
     const cy = -((r.top + r.height / 2) - H / 2);
+    const depth = getCardDepth(W);
+    // La profundidad reduce la escala de perspectiva. Compensamos la posición
+    // del centro para que la tarjeta visual siga coincidiendo con su hitbox DOM.
+    const depthScale = EYE_D / (EYE_D - depth);
+    const screenPositionCompensation = depthScale ? 1 / depthScale : 1;
 
-    card.baseCx = cx;
-    card.baseCy = cy;
+    card.baseCx = cx * screenPositionCompensation;
+    card.baseCy = cy * screenPositionCompensation;
+    card.baseDepth = depth;
 
     card.press += (card.targetPress - card.press) * 0.24;
-    card.group.position.set(cx, cy, -card.press * 12);
+    card.group.position.set(
+      card.baseCx,
+      card.baseCy,
+      depth - card.press * 12
+    );
     card.group.scale.set(1, 1, 1);
     card.group.rotation.set(baseRotX, baseRotY, 0);
 
